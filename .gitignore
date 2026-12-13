@@ -1,0 +1,17 @@
+Plan/
+CLAUDE.md
+
+# build output
+.pio/
+
+# raw logic-analyzer captures (screenshots go in docs/timing/)
+*.vcd
+captures/
+
+# secrets (Stage B)
+include/secrets.h
+
+# editor
+.vscode/c_cpp_properties.json
+.vscode/launch.json
+.vscode/ipch

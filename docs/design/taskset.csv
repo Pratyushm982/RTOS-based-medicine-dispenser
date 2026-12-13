@@ -1,0 +1,6 @@
+name,priority,period_ms,wcet_ms,deadline_ms,kind,core,notes
+clock,5,100,2,100,periodic,1,measured 1.06 ms max (Phase 4; guess was 1); fires dose events
+pill,4,50,12,50,periodic,1,measured 11.6 ms max (guess 2) - the ALARM_ON + hint log lines dominate
+motor,3,1000,2,500,sporadic,1,measured 1.0 ms CPU per tray move over 70 ms (guess 5); sleeps between steps
+alert,2,1000,23,1000,sporadic,1,measured 22.7 ms (guess 10) - printing the 4-line ALERT block
+heartbeat,1,1000,1,1000,periodic,1,measured 0.71 ms max (guess 2)

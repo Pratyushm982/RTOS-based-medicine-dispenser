@@ -1,0 +1,3 @@
+name,priority,period_ms,wcet_ms,deadline_ms,kind,core,notes
+taskA,2,200,20,200,periodic,1,Phase 1 demo task A (green LED)
+taskB,1,500,120,500,periodic,1,Phase 1 demo task B (blue LED)

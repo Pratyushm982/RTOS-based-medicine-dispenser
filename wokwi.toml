@@ -1,0 +1,6 @@
+[wokwi]
+version = 1
+firmware = '.pio/build/esp32/firmware.bin'
+elf = '.pio/build/esp32/firmware.elf'
+# Logic analyzer capture, written when the simulation is stopped.
+vcdFile = 'wokwi.vcd'
