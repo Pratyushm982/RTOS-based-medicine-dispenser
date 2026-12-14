@@ -3,87 +3,381 @@
   "author": "RTOS Medicine Dispenser",
   "editor": "wokwi",
   "parts": [
-    { "type": "board-esp32-devkit-c-v4", "id": "esp", "top": 0, "left": 0, "attrs": {} },
+    {
+      "type": "board-esp32-devkit-c-v4",
+      "id": "esp",
+      "top": 0,
+      "left": 0,
+      "attrs": {}
+    },
     {
       "type": "wokwi-stepper-motor",
       "id": "tray",
       "top": -230,
       "left": -40,
-      "attrs": { "size": "17", "arrow": "orange", "display": "steps" }
+      "attrs": {
+        "size": "17",
+        "arrow": "orange",
+        "display": "steps"
+      }
     },
     {
       "type": "wokwi-slide-switch",
       "id": "pillSensor",
       "top": 260,
       "left": -150,
-      "attrs": { "bounce": "0" }
+      "attrs": {
+        "bounce": "0"
+      }
     },
     {
       "type": "wokwi-pushbutton",
       "id": "silenceBtn",
       "top": 250,
       "left": 190,
-      "attrs": { "color": "yellow", "label": "Silence", "bounce": "0" }
+      "attrs": {
+        "color": "yellow",
+        "label": "Silence",
+        "bounce": "0"
+      }
     },
-    { "type": "wokwi-buzzer", "id": "buzzer", "top": -120, "left": 250, "attrs": { "volume": "0.2" } },
+    {
+      "type": "wokwi-buzzer",
+      "id": "buzzer",
+      "top": -120,
+      "left": 250,
+      "attrs": {
+        "volume": "0.2"
+      }
+    },
     {
       "type": "wokwi-led",
       "id": "ledAlarm",
       "top": -90,
       "left": 180,
-      "attrs": { "color": "green", "label": "Dose now" }
+      "attrs": {
+        "color": "green",
+        "label": "Dose now"
+      }
     },
-    { "type": "wokwi-resistor", "id": "rAlarm", "top": 10, "left": 170, "rotate": 90, "attrs": { "value": "220" } },
+    {
+      "type": "wokwi-resistor",
+      "id": "rAlarm",
+      "top": 10,
+      "left": 170,
+      "rotate": 90,
+      "attrs": {
+        "value": "220"
+      }
+    },
     {
       "type": "wokwi-led",
       "id": "ledAlert",
       "top": -90,
       "left": 215,
-      "attrs": { "color": "red", "label": "Alert" }
+      "attrs": {
+        "color": "red",
+        "label": "Alert"
+      }
     },
-    { "type": "wokwi-resistor", "id": "rAlert", "top": 10, "left": 205, "rotate": 90, "attrs": { "value": "220" } },
+    {
+      "type": "wokwi-resistor",
+      "id": "rAlert",
+      "top": 10,
+      "left": 205,
+      "rotate": 90,
+      "attrs": {
+        "value": "220"
+      }
+    },
     {
       "type": "wokwi-logic-analyzer",
       "id": "logic1",
       "top": 140,
       "left": 300,
-      "attrs": { "channelNames": "clock,pill,motor,alert,heartbeat,alarm,exp" }
+      "attrs": {
+        "channelNames": "clock,pill,motor,alert,heartbeat,alarm,exp,ui"
+      }
+    },
+    {
+      "type": "wokwi-ds1307",
+      "id": "rtc",
+      "top": 330,
+      "left": 40,
+      "attrs": {}
+    },
+    {
+      "type": "board-ssd1306",
+      "id": "oled",
+      "top": -230,
+      "left": 200,
+      "attrs": {
+        "i2cAddress": "0x3c"
+      }
+    },
+    {
+      "type": "wokwi-pushbutton",
+      "id": "pageBtn",
+      "top": 330,
+      "left": 190,
+      "attrs": {
+        "color": "blue",
+        "label": "Page",
+        "bounce": "0"
+      }
+    },
+    {
+      "type": "wokwi-resistor",
+      "id": "rPage",
+      "top": 400,
+      "left": 250,
+      "rotate": 90,
+      "attrs": {
+        "value": "10000"
+      }
     }
   ],
   "connections": [
-    [ "esp:TX", "$serialMonitor:RX", "", [] ],
-    [ "esp:RX", "$serialMonitor:TX", "", [] ],
-
-    [ "esp:32", "tray:A+", "green", [] ],
-    [ "esp:33", "tray:A-", "green", [] ],
-    [ "esp:27", "tray:B+", "blue", [] ],
-    [ "esp:14", "tray:B-", "blue", [] ],
-
-    [ "pillSensor:2", "esp:34", "orange", [] ],
-    [ "pillSensor:1", "esp:GND.1", "black", [] ],
-    [ "pillSensor:3", "esp:3V3", "red", [] ],
-
-    [ "silenceBtn:1.l", "esp:23", "yellow", [] ],
-    [ "silenceBtn:2.l", "esp:GND.3", "black", [] ],
-
-    [ "buzzer:2", "esp:13", "violet", [] ],
-    [ "buzzer:1", "esp:GND.2", "black", [] ],
-
-    [ "esp:25", "ledAlarm:A", "green", [] ],
-    [ "ledAlarm:C", "rAlarm:1", "black", [] ],
-    [ "rAlarm:2", "esp:GND.2", "black", [] ],
-    [ "esp:26", "ledAlert:A", "red", [] ],
-    [ "ledAlert:C", "rAlert:1", "black", [] ],
-    [ "rAlert:2", "esp:GND.2", "black", [] ],
-
-    [ "esp:16", "logic1:D0", "orange", [] ],
-    [ "esp:17", "logic1:D1", "orange", [] ],
-    [ "esp:18", "logic1:D2", "orange", [] ],
-    [ "esp:19", "logic1:D3", "orange", [] ],
-    [ "esp:4", "logic1:D4", "orange", [] ],
-    [ "esp:25", "logic1:D5", "green", [] ],
-    [ "esp:21", "logic1:D6", "gray", [] ],
-    [ "logic1:GND", "esp:GND.2", "black", [] ]
+    [
+      "esp:TX",
+      "$serialMonitor:RX",
+      "",
+      []
+    ],
+    [
+      "esp:RX",
+      "$serialMonitor:TX",
+      "",
+      []
+    ],
+    [
+      "esp:32",
+      "tray:A+",
+      "green",
+      []
+    ],
+    [
+      "esp:33",
+      "tray:A-",
+      "green",
+      []
+    ],
+    [
+      "esp:27",
+      "tray:B+",
+      "blue",
+      []
+    ],
+    [
+      "esp:14",
+      "tray:B-",
+      "blue",
+      []
+    ],
+    [
+      "pillSensor:2",
+      "esp:34",
+      "orange",
+      []
+    ],
+    [
+      "pillSensor:1",
+      "esp:GND.1",
+      "black",
+      []
+    ],
+    [
+      "pillSensor:3",
+      "esp:3V3",
+      "red",
+      []
+    ],
+    [
+      "silenceBtn:1.l",
+      "esp:23",
+      "yellow",
+      []
+    ],
+    [
+      "silenceBtn:2.l",
+      "esp:GND.3",
+      "black",
+      []
+    ],
+    [
+      "buzzer:2",
+      "esp:13",
+      "violet",
+      []
+    ],
+    [
+      "buzzer:1",
+      "esp:GND.2",
+      "black",
+      []
+    ],
+    [
+      "esp:25",
+      "ledAlarm:A",
+      "green",
+      []
+    ],
+    [
+      "ledAlarm:C",
+      "rAlarm:1",
+      "black",
+      []
+    ],
+    [
+      "rAlarm:2",
+      "esp:GND.2",
+      "black",
+      []
+    ],
+    [
+      "esp:26",
+      "ledAlert:A",
+      "red",
+      []
+    ],
+    [
+      "ledAlert:C",
+      "rAlert:1",
+      "black",
+      []
+    ],
+    [
+      "rAlert:2",
+      "esp:GND.2",
+      "black",
+      []
+    ],
+    [
+      "esp:16",
+      "logic1:D0",
+      "orange",
+      []
+    ],
+    [
+      "esp:17",
+      "logic1:D1",
+      "orange",
+      []
+    ],
+    [
+      "esp:18",
+      "logic1:D2",
+      "orange",
+      []
+    ],
+    [
+      "esp:19",
+      "logic1:D3",
+      "orange",
+      []
+    ],
+    [
+      "esp:4",
+      "logic1:D4",
+      "orange",
+      []
+    ],
+    [
+      "esp:25",
+      "logic1:D5",
+      "green",
+      []
+    ],
+    [
+      "logic1:GND",
+      "esp:GND.2",
+      "black",
+      []
+    ],
+    [
+      "esp:2",
+      "logic1:D6",
+      "gray",
+      []
+    ],
+    [
+      "esp:15",
+      "logic1:D7",
+      "gray",
+      []
+    ],
+    [
+      "rtc:SDA",
+      "esp:21",
+      "purple",
+      []
+    ],
+    [
+      "rtc:SCL",
+      "esp:22",
+      "purple",
+      []
+    ],
+    [
+      "rtc:5V",
+      "esp:5V",
+      "red",
+      []
+    ],
+    [
+      "rtc:GND",
+      "esp:GND.1",
+      "black",
+      []
+    ],
+    [
+      "oled:SDA",
+      "esp:21",
+      "purple",
+      []
+    ],
+    [
+      "oled:SCL",
+      "esp:22",
+      "purple",
+      []
+    ],
+    [
+      "oled:VCC",
+      "esp:3V3",
+      "red",
+      []
+    ],
+    [
+      "oled:GND",
+      "esp:GND.2",
+      "black",
+      []
+    ],
+    [
+      "pageBtn:1.l",
+      "esp:3V3",
+      "red",
+      []
+    ],
+    [
+      "pageBtn:2.l",
+      "esp:35",
+      "blue",
+      []
+    ],
+    [
+      "rPage:1",
+      "esp:35",
+      "blue",
+      []
+    ],
+    [
+      "rPage:2",
+      "esp:GND.3",
+      "black",
+      []
+    ]
   ],
   "dependencies": {}
 }

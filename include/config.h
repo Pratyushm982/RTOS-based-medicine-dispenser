@@ -52,6 +52,10 @@ constexpr uint8_t COIL[4]   = {32, 33, 27, 14};
 // inputs
 constexpr uint8_t PILL_SENSOR = 34;  // slide switch (stand-in for the IR sensor)
 constexpr uint8_t BUTTON      = 23;  // push button to GND, internal pull-up
+constexpr uint8_t PAGE_BUTTON = 35;  // OLED page button to 3V3, 10k pull-down (35 is input-only)
+// I2C bus shared by the RTC (DS1307, 0x68) and the OLED (SSD1306, 0x3C)
+constexpr uint8_t I2C_SDA = 21;
+constexpr uint8_t I2C_SCL = 22;
 // trace pins -> Wokwi logic analyzer (one per task)
 constexpr uint8_t TRACE_CLOCK     = 16;  // D0
 constexpr uint8_t TRACE_PILL      = 17;  // D1
@@ -59,7 +63,8 @@ constexpr uint8_t TRACE_MOTOR     = 18;  // D2
 constexpr uint8_t TRACE_ALERT     = 19;  // D3
 constexpr uint8_t TRACE_HEARTBEAT = 4;   // D4
 // (D5 = LED_ALARM, wired straight to the analyzer)
-constexpr uint8_t TRACE_EXP       = 21;  // D6: the experiments' extra "hog" task (Stage A only)
+constexpr uint8_t TRACE_EXP       = 2;   // D6: the experiments' extra "hog" task (moved off 21 for I2C)
+constexpr uint8_t TRACE_UI        = 15;  // D7: the screen task (Stage B)
 }  // namespace pins
 
 // Slide switch LEFT = pin to GND = LOW = pills still in the compartment.
@@ -77,10 +82,25 @@ constexpr uint32_t PRIO_PILL      = 4;
 constexpr uint32_t PRIO_MOTOR     = 3;
 constexpr uint32_t PRIO_ALERT     = 2;
 constexpr uint32_t PRIO_HEARTBEAT = 1;
+constexpr uint32_t PRIO_UI        = 1;  // screen + page button: least important, shares prio 1
+// The network task lives on the OTHER core (0), next to the WiFi stack (D27).
+constexpr int      NET_CORE        = 0;
+// Priority 0 = the same as core 0's idle task. A TLS handshake is seconds of
+// non-stop maths; at any higher priority it starves IDLE0 and the task
+// watchdog resets the chip (found in Phase 8). At 0, FreeRTOS time-slices
+// net and idle every tick, so idle still feeds the watchdog.
+constexpr uint32_t PRIO_NET        = 0;
+constexpr uint32_t NET_STACK_BYTES = 12288;  // TLS needs a big stack
 
 constexpr uint32_t PERIOD_CLOCK_MS     = 100;
 constexpr uint32_t PERIOD_PILL_MS      = 50;   // only while a dose is open
 constexpr uint32_t PERIOD_HEARTBEAT_MS = 1000;
+constexpr uint32_t PERIOD_UI_MS        = 200;
+// `stress on` (Phase 9): the screen redraws every 20 ms and burns 15 ms of CPU
+// each time (~75 % of core 1 at the LOWEST priority); the net task polls every 250 ms.
+constexpr uint32_t STRESS_UI_PERIOD_MS = 20;
+constexpr uint32_t STRESS_UI_BUSY_MS   = 15;
+constexpr uint32_t STRESS_POLL_MS      = 250;
 
 // ---------------------------------------------------------------------------
 // Fake fast clock (decision D17): 1 simulated minute = 1 real second.

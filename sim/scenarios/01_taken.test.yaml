@@ -1,0 +1,29 @@
+# The good day: MON_AM fires, the patient takes the pills, the clock
+# fast-forwards to the evening. The serial "sensor" hook plays the patient
+# (Wokwi scripts can't move the slide switch, decision D28).
+name: 'Dose taken'
+version: 1
+author: 'RTOS Medicine Dispenser'
+steps:
+  - wait-serial: 'BOOT rtc=ok'
+  - write-serial: "sensor full\n"
+  - wait-serial: 'SENSOR_OVERRIDE mode=full'
+  - wait-serial: 'DOSE_FIRE slot=0 name=MON_AM'
+  - wait-serial: 'TRAY_AT slot=0 name=MON_AM steps=14'
+  - wait-serial: 'ALARM_ON slot=0 name=MON_AM'
+  - delay: 1500ms
+  # silence button
+  - set-control:
+      part-id: silenceBtn
+      name: pressed
+      value: 1
+  # the firmware reacts within ~50 ms (button ISR -> task notification),
+  # i.e. while the button is still held, so wait before releasing it
+  - wait-serial: 'BUZZER_SILENCED slot=0'
+  - set-control:
+      part-id: silenceBtn
+      name: pressed
+      value: 0
+  - write-serial: "sensor empty\n"
+  - wait-serial: 'DOSE_TAKEN slot=0 name=MON_AM'
+  - wait-serial: 'FAST_FORWARD to=Mon_19:57'

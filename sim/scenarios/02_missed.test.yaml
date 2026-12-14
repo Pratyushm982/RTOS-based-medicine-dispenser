@@ -1,0 +1,15 @@
+# The bad day: nobody takes MON_AM. After the 30-minute window (30 s in the
+# demo) the dose is missed, the alert task shouts, and the network task
+# delivers it to ntfy.sh. run_scenarios.py then checks ntfy from the PC.
+name: 'Dose missed, alert delivered'
+version: 1
+author: 'RTOS Medicine Dispenser'
+steps:
+  - wait-serial: 'BOOT rtc=ok'
+  - write-serial: "sensor full\n"
+  - wait-serial: 'WIFI_UP'
+  - wait-serial: 'ALARM_ON slot=0 name=MON_AM'
+  - wait-serial: 'DOSE_MISSED slot=0 name=MON_AM reason=window_over'
+  - wait-serial: 'ALERT: MON_AM dose missed'
+  - wait-serial: 'ALERT_QUEUED slot=0'
+  - wait-serial: 'NTFY_SENT slot=0 name=MON_AM http=200'

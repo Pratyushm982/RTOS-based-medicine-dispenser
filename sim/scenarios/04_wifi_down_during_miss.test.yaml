@@ -1,0 +1,19 @@
+# WiFi drops before a dose is missed. The dose path must not care (the alarm
+# still fires on time), the alert waits in the outbox, and is delivered as
+# soon as WiFi comes back.
+name: 'WiFi down during a missed dose'
+version: 1
+author: 'RTOS Medicine Dispenser'
+steps:
+  - wait-serial: 'BOOT rtc=ok'
+  - write-serial: "sensor full\n"
+  - wait-serial: 'WIFI_UP'
+  - write-serial: "wifi off\n"
+  - wait-serial: 'WIFI_OFF (test hook)'
+  - wait-serial: 'ALARM_ON slot=0 name=MON_AM'
+  - wait-serial: 'DOSE_MISSED slot=0 name=MON_AM reason=window_over'
+  - wait-serial: 'ALERT_QUEUED slot=0 queued=1'
+  - delay: 3000ms
+  - write-serial: "wifi on\n"
+  - wait-serial: 'WIFI_UP'
+  - wait-serial: 'NTFY_SENT slot=0 name=MON_AM http=200'

@@ -1,8 +1,10 @@
 #include "alert_task.h"
 
+#include <string.h>
+
 #include "../ipc.h"
 #include "../log.h"
-#include "../schedule.h"
+#include "schedule.h"
 #include "../trace.h"
 #include "config.h"
 
@@ -22,12 +24,19 @@ void alertTask(void *) {
                     (unsigned long)millis());
       Serial.printf("[t=%lu] [alert] ALERT: %s dose missed (due %s, reason=%s)\r\n",
                     (unsigned long)millis(), schedule::slotName(msg.slot), when, msg.reason);
-      Serial.printf("[t=%lu] [alert] (Stage B sends this to the family's phone)\r\n",
+      Serial.printf("[t=%lu] [alert] (queued for the family's phone, see [net])\r\n",
                     (unsigned long)millis());
       Serial.printf("[t=%lu] [alert] ==============================================\r\n",
                     (unsigned long)millis());
       serialUnlock();
     }
+    // Hand it to the network task (core 0). Timeout 0: never wait for WiFi here.
+    core::AlertRecord rec{};
+    rec.slot = msg.slot;
+    rec.kind = msg.kind;
+    rec.minute = msg.minute;
+    strncpy(rec.reason, msg.reason, sizeof(rec.reason) - 1);
+    if (xQueueSend(ipc::q_net, &rec, 0) != pdTRUE) logEvent("alert", "QUEUE_FULL q_net");
     traceOff(pins::TRACE_ALERT);
 
     // Blink the red LED. Sleeping between blinks leaves the CPU to others.

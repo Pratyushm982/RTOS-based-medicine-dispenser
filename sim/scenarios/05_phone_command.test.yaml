@@ -1,0 +1,17 @@
+# A family member sends "disable MON_PM" to the command topic.
+# run_scenarios.py publishes that message to ntfy as soon as it sees WIFI_UP.
+# The clock must apply it. MON_AM is left to be missed (sensor stays full),
+# and after it the clock must skip MON_PM and fast-forward to Tuesday morning.
+name: 'Schedule change from the phone'
+version: 1
+author: 'RTOS Medicine Dispenser'
+steps:
+  - wait-serial: 'BOOT rtc=ok'
+  - write-serial: "sensor full\n"
+  - wait-serial: 'WIFI_UP'
+  - wait-serial: "PHONE_CMD text='disable MON_PM'"
+  - wait-serial: 'SCHEDULE_CHANGED mask=0x3ffd'
+  - write-serial: "status\n"
+  - wait-serial: 'schedule_mask=0x3ffd'
+  - wait-serial: 'DOSE_MISSED slot=0 name=MON_AM'
+  - wait-serial: 'FAST_FORWARD to=Tue_07:57'

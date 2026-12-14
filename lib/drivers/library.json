@@ -1,0 +1,7 @@
+{
+  "name": "drivers",
+  "version": "1.0.0",
+  "description": "Hardware layer: RTC clock, OLED display, stepper, pill sensor, flash storage. Swap these for real parts; the tasks and lib/core stay the same.",
+  "frameworks": "arduino",
+  "platforms": "espressif32"
+}

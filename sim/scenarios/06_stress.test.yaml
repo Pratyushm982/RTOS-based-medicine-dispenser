@@ -1,0 +1,46 @@
+# Stress: the screen task becomes a CPU hog (~75 % of core 1, lowest priority),
+# the net task polls ntfy 4 times a second, and WiFi flaps off and on.
+# Six doses in a row are taken. stress_report.py reads each DOSE_FIRE lag and
+# ALARM_ON latency from the log: they must stay under 1 s (decision D12).
+name: 'Stress: busy screen + WiFi flapping, six doses'
+version: 1
+author: 'RTOS Medicine Dispenser'
+steps:
+  - wait-serial: 'BOOT rtc=ok'
+  - write-serial: "stress on\n"
+  - wait-serial: 'STRESS on'
+  - write-serial: "sensor full\n"
+  - wait-serial: 'SENSOR_OVERRIDE mode=full'
+  # dose 1: MON_AM
+  - wait-serial: 'ALARM_ON slot=0'
+  - write-serial: "wifi off\n"
+  - write-serial: "sensor empty\n"
+  - wait-serial: 'DOSE_TAKEN slot=0'
+  - write-serial: "sensor full\n"
+  # dose 2: MON_PM
+  - wait-serial: 'ALARM_ON slot=1'
+  - write-serial: "wifi on\n"
+  - write-serial: "sensor empty\n"
+  - wait-serial: 'DOSE_TAKEN slot=1'
+  - write-serial: "sensor full\n"
+  # dose 3: TUE_AM
+  - wait-serial: 'ALARM_ON slot=2'
+  - write-serial: "wifi off\n"
+  - write-serial: "sensor empty\n"
+  - wait-serial: 'DOSE_TAKEN slot=2'
+  - write-serial: "sensor full\n"
+  # dose 4: TUE_PM
+  - wait-serial: 'ALARM_ON slot=3'
+  - write-serial: "wifi on\n"
+  - write-serial: "sensor empty\n"
+  - wait-serial: 'DOSE_TAKEN slot=3'
+  - write-serial: "sensor full\n"
+  # dose 5: WED_AM
+  - wait-serial: 'ALARM_ON slot=4'
+  - write-serial: "sensor empty\n"
+  - wait-serial: 'DOSE_TAKEN slot=4'
+  - write-serial: "sensor full\n"
+  # dose 6: WED_PM
+  - wait-serial: 'ALARM_ON slot=5'
+  - write-serial: "sensor empty\n"
+  - wait-serial: 'DOSE_TAKEN slot=5'

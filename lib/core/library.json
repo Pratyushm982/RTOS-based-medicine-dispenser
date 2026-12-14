@@ -1,0 +1,7 @@
+{
+  "name": "core",
+  "version": "1.0.0",
+  "description": "Dispenser logic in plain C++ (schedule, dose clock, dose tracker, alert outbox, commands). No FreeRTOS or Arduino, so it is unit-tested on the PC.",
+  "frameworks": "*",
+  "platforms": "*"
+}
